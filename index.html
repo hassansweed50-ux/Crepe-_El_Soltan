@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كريب السلطان | Crepe El Sultan</title>
+  <title>مطعم السلطان | El Sultan Restaurant</title>
 
   <style>
     :root {
@@ -304,7 +304,7 @@
     }
 
     .food-image::after {
-      content: "كريب السلطان";
+      content: "مطعم السلطان";
       position: absolute;
       bottom: 9px;
       right: 11px;
@@ -755,6 +755,159 @@
       fill: white;
     }
 
+    /* Discount Code Section */
+    .discount-section {
+      display: none;
+      background: linear-gradient(135deg, #fff8e1, #ffecb3);
+      border: 2px solid #ffc107;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 15px;
+    }
+
+    .discount-section.show {
+      display: block;
+      animation: fadeIn .3s ease;
+    }
+
+    .discount-section h4 {
+      margin: 0 0 10px;
+      color: #f57c00;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .discount-section .discount-info {
+      background: #fff3e0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: .88rem;
+      line-height: 1.6;
+      color: #e65100;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .discount-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .discount-row input {
+      flex: 1;
+    }
+
+    .discount-row button {
+      padding: 12px 16px;
+      border-radius: 9px;
+      background: #ff9800;
+      color: white;
+      font-weight: bold;
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+
+    .discount-row button:hover { background: #f57c00; }
+
+    .discount-applied {
+      display: none;
+      background: #e8f5e9;
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      text-align: center;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .discount-applied.show { display: block; }
+
+    .discount-applied .amount {
+      font-size: 1.1rem;
+      color: #1b5e20;
+    }
+
+    /* Review Modal */
+    .review-section {
+      background: #f9f5f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 15px 0;
+    }
+
+    .review-section h3 {
+      margin: 0 0 12px;
+      color: var(--red);
+      font-size: 1.05rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e0d5cf;
+    }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+      font-size: .9rem;
+    }
+
+    .review-item:last-child { border-bottom: none; }
+
+    .review-item .name { font-weight: bold; }
+    .review-item .qty { color: #765c50; }
+    .review-item .price { color: var(--red); font-weight: bold; }
+
+    .review-info {
+      margin: 12px 0 0;
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+      font-size: .9rem;
+      line-height: 1.8;
+    }
+
+    .review-info strong { color: var(--dark); }
+
+    .review-totals {
+      margin-top: 15px;
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+    }
+
+    .review-totals .line {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: .95rem;
+    }
+
+    .review-totals .discount-line {
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .review-totals .final-total {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 2px solid #eee;
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--red);
+    }
+
+    .review-totals .final-total .old-price {
+      text-decoration: line-through;
+      color: #999;
+      font-size: .9rem;
+      margin-right: 8px;
+    }
+
     @media (max-width: 520px) {
       .hero {
         min-height: 245px;
@@ -795,12 +948,12 @@
 
 <body>
   <header class="hero">
-    <img class="hero-background" src="soltan.jpeg" alt="كريب السلطان">
+    <img class="hero-background" src="soltan.jpeg" alt="مطعم السلطان">
 
     <div class="topbar">
       <div class="brand">
         <span class="brand-mark">♛</span>
-        <span>كريب السلطان</span>
+        <span>مطعم السلطان</span>
       </div>
 
       <button class="cart-toggle" id="cartToggle">
@@ -809,7 +962,7 @@
     </div>
 
     <div class="welcome">
-      <h1>أهلاً بكم في كريب السلطان</h1>
+      <h1>أهلاً بكم في مطعم السلطان</h1>
       <p>أشهى الوجبات المحضّرة خصيصاً من أجلكم</p>
 
       <div class="restaurant-info">
@@ -889,6 +1042,21 @@
       <label for="notes">ملاحظات على الطلب</label>
       <textarea id="notes" placeholder="مثال: بدون كاتشب، زيادة جبنة، بدون بصل..."></textarea>
 
+      <div class="discount-section" id="discountSection">
+        <h4>🎁 كود خصم الاثنين</h4>
+        <div class="discount-info">
+          خصم 10% على الطلبات فوق 100 جنيه — يوم الاثنين فقط!
+        </div>
+        <div class="discount-row">
+          <input id="discountCode" type="text" placeholder="ادخل كود الخصم">
+          <button type="button" id="applyDiscount">تطبيق</button>
+        </div>
+        <div class="discount-applied" id="discountApplied">
+          ✅ تم تطبيق الخصم!<br>
+          <span class="amount" id="discountAmount"></span>
+        </div>
+      </div>
+
       <label for="payment">طريقة الدفع</label>
       <select id="payment" required>
         <option value="" selected disabled>اختر طريقة الدفع</option>
@@ -919,7 +1087,7 @@
           2. تأكد من الاسم (سلطان) قبل التأكيد<br>
           3. التقط سكرين شوت من عملية التحويل<br>
           4. اضغط الزر أدناه لإرسال الصورة عبر واتساب<br>
-          5.تاكد من ارسال الصوره عبر واتساب قبل الضغط على تاكيد الطلب
+          5. تاكد من ارسال الصوره عبر واتساب قبل الضغط على تاكيد الطلب
         </div>
 
         <a href="#" class="whatsapp-btn" id="whatsappBtn" target="_blank" rel="noopener">
@@ -930,20 +1098,53 @@
         </a>
       </div>
 
-      <button class="submit-order" type="submit">تأكيد الطلب</button>
+      <button class="submit-order" type="submit">مراجعة الطلب</button>
     </form>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal" id="reviewModal">
+    <button class="close-btn" id="closeReview" style="position:absolute; top:14px; left:14px">×</button>
+
+    <h2>📋 مراجعة الطلب</h2>
+    <p class="modal-intro">تأكد من تفاصيل طلبك قبل التأكيد النهائي</p>
+
+    <div class="review-section">
+      <h3>🛒 عناصر الطلب</h3>
+      <div id="reviewItems"></div>
+    </div>
+
+    <div class="review-section">
+      <h3>👤 بيانات العميل</h3>
+      <div class="review-info" id="reviewInfo"></div>
+    </div>
+
+    <div class="review-section">
+      <h3>💰 ملخص الأسعار</h3>
+      <div class="review-totals" id="reviewTotals"></div>
+    </div>
+
+    <button class="submit-order" id="confirmOrderBtn">✅ تأكيد الطلب</button>
   </div>
 
   <div class="modal success-modal" id="successModal">
     <div class="success-icon">✓</div>
     <h2>تم استلام طلبك بنجاح!</h2>
-    <p>شكراً لاختيارك كريب السلطان.<br>سيتواصل فريق التوصيل معك قريباً لتأكيد الطلب.</p>
+    <p>شكراً لاختيارك مطعم السلطان.<br>سيتواصل فريق التوصيل معك قريباً لتأكيد الطلب.</p>
     <button id="successClose">حسناً</button>
   </div>
 
   <script>
     const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbygsDqIAiAiUeI7qFyQQTzqqgC3lPrilaxCg70OYtGddtwGR8YY-dc7gLh_lnWTdQg/exec";
     const WHATSAPP_NUMBER = "201204857565";
+
+    // كود الخصم ليوم الاثنين
+    const DISCOUNT_CODE = "EL SULTAN";
+    const DISCOUNT_PERCENTAGE = 10;
+    const MIN_ORDER_FOR_DISCOUNT = 100;
+
+    let discountApplied = false;
+    let pendingOrderData = null;
 
     const PRODUCT_IMAGES = {
       crepeStrips: "HH.jpeg",
@@ -1053,6 +1254,7 @@
     const cartTotal = document.getElementById("cartTotal");
     const checkoutBtn = document.getElementById("checkoutBtn");
     const checkoutModal = document.getElementById("checkoutModal");
+    const reviewModal = document.getElementById("reviewModal");
     const successModal = document.getElementById("successModal");
 
     function isRestaurantOpen() {
@@ -1069,6 +1271,22 @@
       }
 
       return { open: false, reason: "time" };
+    }
+
+    function isMonday() {
+      return new Date().getDay() === 1;
+    }
+
+    function updateDiscountSection() {
+      const section = document.getElementById("discountSection");
+      if (isMonday()) {
+        section.classList.add("show");
+      } else {
+        section.classList.remove("show");
+        discountApplied = false;
+        document.getElementById("discountApplied").classList.remove("show");
+        document.getElementById("discountCode").value = "";
+      }
     }
 
     function updateClosedNotice() {
@@ -1095,7 +1313,11 @@
     }
 
     updateClosedNotice();
-    setInterval(updateClosedNotice, 60000);
+    updateDiscountSection();
+    setInterval(() => {
+      updateClosedNotice();
+      updateDiscountSection();
+    }, 60000);
 
     function renderMenu() {
       const category = menu[currentCategory];
@@ -1153,6 +1375,11 @@
 
       if (item.quantity <= 0) {
         cart = cart.filter(item => item.id !== id);
+        if (!cart.length) {
+          discountApplied = false;
+          document.getElementById("discountApplied").classList.remove("show");
+          document.getElementById("discountCode").value = "";
+        }
       }
 
       renderCart();
@@ -1204,6 +1431,7 @@
     function closeEverything() {
       cartSidebar.classList.remove("open");
       checkoutModal.classList.remove("show");
+      reviewModal.classList.remove("show");
       successModal.classList.remove("show");
       overlay.classList.remove("show");
     }
@@ -1224,6 +1452,7 @@
     document.getElementById("cartToggle").addEventListener("click", openCart);
     document.getElementById("closeCart").addEventListener("click", closeEverything);
     document.getElementById("closeCheckout").addEventListener("click", closeEverything);
+    document.getElementById("closeReview").addEventListener("click", closeEverything);
     overlay.addEventListener("click", closeEverything);
 
     checkoutBtn.addEventListener("click", () => {
@@ -1255,11 +1484,23 @@
       return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
     }
 
-    function updateVodafoneSection() {
+    function getDiscountAmount() {
+      if (!discountApplied) return 0;
       const total = getCartTotal();
-      vodafoneOrderTotal.textContent = total;
+      if (total < MIN_ORDER_FOR_DISCOUNT) return 0;
+      return Math.round(total * DISCOUNT_PERCENTAGE / 100);
+    }
 
-      const message = `مرحباً، لقد قمت بتحويل مبلغ ${total} جنيه لطلب من كريب السلطان. مرفق صورة التحويل.`;
+    function getFinalTotal() {
+      return getCartTotal() - getDiscountAmount();
+    }
+
+    function updateVodafoneSection() {
+      const finalTotal = getFinalTotal();
+      vodafoneOrderTotal.textContent = finalTotal;
+
+      const discountMsg = getDiscountAmount() > 0 ? ` (بعد خصم ${getDiscountAmount()} جنيه)` : "";
+      const message = `مرحباً، لقد قمت بتحويل مبلغ ${finalTotal} جنيه لطلب من مطعم السلطان.${discountMsg} مرفق صورة التحويل.`;
       whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     }
 
@@ -1271,6 +1512,111 @@
         vodafoneCashSection.classList.remove("show");
       }
     });
+
+    // Apply Discount Code
+    document.getElementById("applyDiscount").addEventListener("click", function() {
+      const code = document.getElementById("discountCode").value.trim().toUpperCase();
+      const total = getCartTotal();
+      const appliedBox = document.getElementById("discountApplied");
+      const amountSpan = document.getElementById("discountAmount");
+
+      if (!isMonday()) {
+        alert("⚠️ كود الخصم متاح فقط يوم الاثنين.");
+        return;
+      }
+
+      if (!code) {
+        alert("⚠️ يرجى إدخال كود الخصم.");
+        return;
+      }
+
+      if (total < MIN_ORDER_FOR_DISCOUNT) {
+        alert(`⚠️ كود الخصم يعمل فقط على الطلبات بقيمة ${MIN_ORDER_FOR_DISCOUNT} جنيه أو أكثر.\nقيمة طلبك الحالي: ${total} جنيه`);
+        return;
+      }
+
+      if (code !== DISCOUNT_CODE) {
+        alert("❌ كود الخصم غير صحيح.");
+        return;
+      }
+
+      discountApplied = true;
+      const discountAmt = getDiscountAmount();
+      amountSpan.textContent = `خصم ${DISCOUNT_PERCENTAGE}% = -${discountAmt} جنيه`;
+      appliedBox.classList.add("show");
+
+      // Update vodafone section if visible
+      if (paymentSelect.value === "vodafone") {
+        updateVodafoneSection();
+      }
+
+      alert(`✅ تم تطبيق خصم ${DISCOUNT_PERCENTAGE}% بنجاح!\nوفرت ${discountAmt} جنيه.`);
+    });
+
+    function showReviewModal() {
+      const total = getCartTotal();
+      const discountAmt = getDiscountAmount();
+      const finalTotal = getFinalTotal();
+
+      // Render items
+      const reviewItems = document.getElementById("reviewItems");
+      reviewItems.innerHTML = cart.map(item => `
+        <div class="review-item">
+          <span class="name">${item.name}</span>
+          <span class="qty">×${item.quantity}</span>
+          <span class="price">${item.price * item.quantity} جنيه</span>
+        </div>
+      `).join("");
+
+      // Render customer info
+      const reviewInfo = document.getElementById("reviewInfo");
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+      const payment = paymentSelect.value === "vodafone" ? "Vodafone Cash" : "الدفع عند الاستلام";
+
+      reviewInfo.innerHTML = `
+        <div><strong>الاسم:</strong> ${fullName}</div>
+        <div><strong>رقم الهاتف:</strong> ${phone}</div>
+        <div><strong>العنوان:</strong> ${address}</div>
+        ${notes ? `<div><strong>ملاحظات:</strong> ${notes}</div>` : ""}
+        <div><strong>طريقة الدفع:</strong> ${payment}</div>
+      `;
+
+      // Render totals
+      const reviewTotals = document.getElementById("reviewTotals");
+      let totalsHtml = `
+        <div class="line">
+          <span>الإجمالي الفرعي</span>
+          <span>${total} جنيه</span>
+        </div>
+      `;
+
+      if (discountAmt > 0) {
+        totalsHtml += `
+          <div class="line discount-line">
+            <span>🎁 خصم ${DISCOUNT_PERCENTAGE}% (كود الاثنين)</span>
+            <span>-${discountAmt} جنيه</span>
+          </div>
+        `;
+      }
+
+      totalsHtml += `
+        <div class="line final-total">
+          <span>الإجمالي النهائي</span>
+          <span>
+            ${discountAmt > 0 ? `<span class="old-price">${total} جنيه</span>` : ""}
+            ${finalTotal} جنيه
+          </span>
+        </div>
+      `;
+
+      reviewTotals.innerHTML = totalsHtml;
+
+      checkoutModal.classList.remove("show");
+      reviewModal.classList.add("show");
+    }
 
     document.getElementById("orderForm").addEventListener("submit", async event => {
       event.preventDefault();
@@ -1304,16 +1650,22 @@
         phoneError.classList.remove("show");
       }
 
-      const paymentMethod = document.getElementById("payment").value;
+      const paymentMethod = paymentSelect.value;
+
+      if (!paymentMethod) {
+        alert("⚠️ يرجى اختيار طريقة الدفع.");
+        return;
+      }
 
       if (paymentMethod === "vodafone") {
         updateVodafoneSection();
       }
 
-      const submitButton = event.target.querySelector('button[type="submit"]');
       const total = getCartTotal();
+      const discountAmt = getDiscountAmount();
+      const finalTotal = getFinalTotal();
 
-      const orderData = {
+      pendingOrderData = {
         orderNumber: "CES-" + Date.now(),
         fullName: document.getElementById("fullName").value.trim(),
         phone: phoneValue,
@@ -1325,39 +1677,54 @@
           price: item.price,
           quantity: item.quantity
         })),
-        total: total
+        total: finalTotal,
+        discountApplied: discountApplied,
+        discountAmount: discountAmt,
+        originalTotal: total
       };
 
-      try {
-        submitButton.disabled = true;
-        submitButton.textContent = "جارٍ إرسال الطلب...";
+      showReviewModal();
+    });
 
+    document.getElementById("confirmOrderBtn").addEventListener("click", async function() {
+      if (!pendingOrderData) return;
+
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = "جارٍ إرسال الطلب...";
+
+      try {
         await fetch(GOOGLE_SHEET_URL, {
           method: "POST",
           mode: "no-cors",
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
           },
-          body: JSON.stringify(orderData)
+          body: JSON.stringify(pendingOrderData)
         });
 
         cart = [];
+        discountApplied = false;
         renderCart();
-        event.target.reset();
 
+        // Reset form
+        document.getElementById("orderForm").reset();
         vodafoneCashSection.classList.remove("show");
+        document.getElementById("discountApplied").classList.remove("show");
+        document.getElementById("discountCode").value = "";
 
-        checkoutModal.classList.remove("show");
+        reviewModal.classList.remove("show");
         successModal.classList.add("show");
         overlay.classList.add("show");
+        pendingOrderData = null;
 
       } catch (error) {
         alert("تعذر إرسال الطلب حالياً. يرجى المحاولة مرة أخرى.");
         console.error(error);
 
       } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "تأكيد الطلب";
+        btn.disabled = false;
+        btn.textContent = "✅ تأكيد الطلب";
       }
     });
 
