@@ -335,7 +335,7 @@
       position: sticky;
       top: 10px;
       z-index: 15;
-      width: min(760px, 100%);
+      width: min(980px, 100%);
       margin: 26px auto 32px;
       padding: 8px;
       border-radius: 18px;
@@ -346,10 +346,11 @@
       box-shadow: var(--shadow);
     }
 
-    .categories { display: flex; gap: 8px; width: 100%; }
+    .categories { display: flex; gap: 8px; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .categories::-webkit-scrollbar { display: none; }
 
     .category {
-      flex: 1;
+      flex: 1 0 auto;
       min-height: 52px;
       padding: 12px 18px;
       background: transparent;
@@ -423,9 +424,20 @@
       display: block; width: 100%; height: 100%;
       object-fit: cover; object-position: center;
       transition: transform .4s ease;
+      position: relative; z-index: 1;
     }
 
     .food-card:hover .food-image img { transform: scale(1.07); }
+
+    .food-image .img-fallback, .pm-image .media-fallback, .offer-media .media-fallback {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-size: 46px; opacity: .9;
+      pointer-events: none;
+    }
+
+    .pm-image .media-fallback { font-size: 64px; }
+    .offer-media .media-fallback { font-size: 56px; }
 
     .food-image::after {
       content: "مطعم السلطان";
@@ -569,6 +581,21 @@
     .cart-item-info h4 { margin: 0 0 5px; font-size: .9rem; font-weight: 700; color: var(--text-primary); line-height: 1.5; }
     .cart-item-info small { color: var(--gold-bright); font-weight: 800; }
 
+    .offer-tag {
+      display: inline-block;
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      font-size: .66rem;
+      font-weight: 900;
+      padding: 1px 9px;
+      border-radius: 99px;
+      margin-inline-start: 6px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .cart-item-contents { display: block; color: var(--text-muted); font-size: .72rem; line-height: 1.5; margin: 0 0 4px; font-weight: 600; }
+
     .cart-item-controls { display: flex; flex-direction: column; align-items: center; gap: 7px; }
     .quantity { display: flex; direction: ltr; align-items: center; gap: 6px; }
     .quantity strong { min-width: 22px; text-align: center; }
@@ -599,6 +626,12 @@
     .remove-btn:hover { background: rgba(163, 38, 38, .16); }
 
     .cart-footer { padding-top: 17px; border-top: 1px solid var(--border-gold); }
+
+    .cart-summary { margin-bottom: 8px; }
+    .cart-summary .line { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-secondary); padding: 2px 0; }
+    .cart-summary .line.discount { color: #7fd6a8; font-weight: 800; }
+    body.light .cart-summary .line.discount { color: #1f7a4d; }
+    .cart-summary .line.muted { color: var(--text-muted); font-size: .74rem; }
 
     .total {
       display: flex; justify-content: space-between; align-items: center;
@@ -729,13 +762,14 @@
     }
 
     body.light .pm-image { background: linear-gradient(135deg, #f1e7d0, #e6d3a8); }
-    .pm-image img { width: 100%; height: 100%; object-fit: cover; }
+    .pm-image img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
 
     .pm-image::after {
       content: "";
       position: absolute; inset: 0;
       background: linear-gradient(to bottom, transparent 45%, rgba(8, 6, 3, .82));
       pointer-events: none;
+      z-index: 1;
     }
 
     .pm-image-title {
@@ -906,13 +940,14 @@
 
     .pm-add-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(212, 165, 63, .45); }
 
-    /* ================= نافذة الهدية ================= */
+    /* ================= نافذة الهدية / كود الخصم ================= */
     .gift-modal {
       text-align: center;
       background: linear-gradient(160deg, #201a10, #171208 55%, #1d150a);
       border: 1px solid rgba(212, 165, 63, .5);
       position: relative;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .gift-modal::before {
@@ -968,7 +1003,7 @@
       padding: 12px 15px;
       margin: 0 0 15px;
       color: var(--text-primary);
-      font-size: .95rem;
+      font-size: .9rem;
       line-height: 1.7;
     }
 
@@ -983,6 +1018,25 @@
       box-shadow: 0 3px 8px rgba(212, 165, 63, .3);
     }
 
+    .gift-code-row { max-width: 330px; margin: 0 auto 4px; }
+
+    .gift-msg, .discount-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 800;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .gift-msg.show, .discount-msg.show { display: block; animation: fadeIn .3s ease; }
+    .gift-msg.success, .discount-msg.success { background: var(--green-soft); border: 1px solid var(--green); color: #7fd6a8; }
+    .gift-msg.error, .discount-msg.error { background: rgba(163, 38, 38, .16); border: 1px solid rgba(224, 112, 95, .5); color: #f0a196; }
+    body.light .gift-msg.success, body.light .discount-msg.success { background: #e6f6ec; color: #1f7a4d; }
+    body.light .gift-msg.error, body.light .discount-msg.error { background: #fbe9e7; color: #a33327; }
+
     .have-fun {
       font-family: 'Georgia', serif;
       font-size: 1.6rem;
@@ -994,7 +1048,7 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
       color: transparent;
-      margin: 10px 0 18px;
+      margin: 12px 0 14px;
       animation: haveFunShine 3s linear infinite;
       letter-spacing: 1px;
     }
@@ -1170,6 +1224,7 @@
     .review-item .name { font-weight: 700; flex: 1; line-height: 1.5; }
     .review-item .qty { color: var(--text-muted); }
     .review-item .price { color: var(--gold-bright); font-weight: 800; white-space: nowrap; background: transparent; padding: 0; }
+    .review-item .contents { display: block; color: var(--text-muted); font-size: .75rem; font-weight: 600; }
 
     .review-info { margin: 12px 0 0; padding: 12px; background: var(--input-bg); border-radius: 10px; font-size: .9rem; line-height: 1.8; color: var(--text-primary); }
     .review-info strong { color: var(--gold-bright); }
@@ -1177,6 +1232,7 @@
     .review-totals .line { display: flex; justify-content: space-between; padding: 6px 0; font-size: .95rem; color: var(--text-primary); }
     .review-totals .discount-line { color: #7fd6a8; font-weight: 800; }
     body.light .review-totals .discount-line { color: #1f7a4d; }
+    .review-totals .info-line { color: var(--text-muted); font-size: .82rem; }
 
     .review-totals .final-total {
       margin-top: 8px; padding-top: 10px;
@@ -1259,12 +1315,154 @@
     @keyframes giftModalBounce { 0%, 100% { transform: translateY(0) scale(1) rotate(0deg); } 25% { transform: translateY(-12px) scale(1.08) rotate(-5deg); } 50% { transform: translateY(0) scale(1) rotate(0deg); } 75% { transform: translateY(-8px) scale(1.05) rotate(5deg); } }
     @keyframes codePulse { 0%, 100% { box-shadow: 0 10px 30px rgba(212, 165, 63, .4); transform: scale(1); } 50% { box-shadow: 0 12px 36px rgba(240, 208, 128, .6); transform: scale(1.03); } }
     @keyframes haveFunShine { 0% { background-position: 0% center; } 100% { background-position: 300% center; } }
-    @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(500px) rotate(720deg); opacity: 0; } }
+    @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(340px) rotate(720deg); opacity: 0; } }
 
     /* شريط تمرير أنيق */
     .cart-items::-webkit-scrollbar, .pm-scroll::-webkit-scrollbar, .modal::-webkit-scrollbar { width: 8px; }
     .cart-items::-webkit-scrollbar-thumb, .pm-scroll::-webkit-scrollbar-thumb, .modal::-webkit-scrollbar-thumb { background: var(--gold-deep); border-radius: 99px; }
     .cart-items::-webkit-scrollbar-track, .pm-scroll::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track { background: transparent; }
+
+    /* ================= العروض (Slider) — إضافات جديدة ================= */
+    .offers-wrap { display: none; }
+    .offers-wrap.show { display: block; animation: cardEnter .4s ease both; }
+
+    .offers-block { margin-bottom: 36px; }
+    .offers-block-head { text-align: center; margin: 0 0 14px; }
+    .offers-block-head h3 { margin: 0; color: var(--gold-bright); font-size: 1.35rem; font-family: var(--heading-font); font-weight: 700; }
+    .offers-block-head p { margin: 4px 0 0; color: var(--text-muted); font-size: .85rem; }
+
+    .offers-slider { position: relative; max-width: 720px; margin: 0 auto; }
+    .offers-viewport { overflow: hidden; border-radius: 20px; }
+    .offers-track { display: flex; transition: transform .6s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+    .offer-slide { flex: 0 0 100%; min-width: 100%; padding: 3px; }
+
+    .offer-card {
+      display: flex; flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      height: 100%;
+    }
+
+    .offer-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 20px 42px rgba(0, 0, 0, .5); }
+    body.light .offer-card:hover { box-shadow: 0 18px 36px rgba(90, 70, 30, .2); }
+
+    .offer-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #2a2113, #3a2c15);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    body.light .offer-media { background: linear-gradient(135deg, #f1e7d0, #e6d3a8); }
+
+    .offer-media img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      display: block; z-index: 1;
+    }
+
+    .offer-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      z-index: 2;
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: .74rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+    }
+
+    .offer-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .offer-body h4 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+    .offer-desc { margin: 0; color: var(--text-secondary); font-size: .86rem; line-height: 1.6; }
+
+    .offer-prices { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .offer-price { color: var(--gold-bright); font-weight: 900; font-size: 1.25rem; }
+    .offer-old { text-decoration: line-through; color: var(--text-muted); font-weight: 600; font-size: .92rem; }
+    .offer-save { background: var(--green-soft); border: 1px solid rgba(47, 160, 106, .45); color: #7fd6a8; font-size: .74rem; font-weight: 800; padding: 2px 10px; border-radius: 99px; }
+    body.light .offer-save { color: #1f7a4d; }
+
+    .offer-details-btn {
+      margin-top: auto;
+      align-self: flex-start;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      font-size: .86rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(212, 165, 63, .25);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .offer-details-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(212, 165, 63, .4); }
+
+    .offer-dots { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
+
+    .offer-dot {
+      width: 9px; height: 9px;
+      padding: 0;
+      border-radius: 99px;
+      background: var(--border);
+      border: 1px solid var(--border-gold);
+      transition: width .3s, background .3s;
+    }
+
+    .offer-dot.active { background: var(--gold-grad); width: 24px; border-color: transparent; }
+
+    .weekend-note {
+      max-width: 720px;
+      margin: 6px auto 0;
+      text-align: center;
+      padding: 12px 16px;
+      border: 1px dashed var(--border-gold);
+      border-radius: 14px;
+      background: var(--gold-soft);
+      color: var(--text-secondary);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    /* نافذة تفاصيل العرض */
+    .offer-modal .pm-image { height: 210px; }
+    .offer-modal .offer-badge { top: 12px; right: 12px; font-size: .8rem; }
+
+    .offer-contents { list-style: none; margin: 0; padding: 0; }
+    .offer-contents li {
+      padding: 9px 13px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      margin-bottom: 7px;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .offer-contents li::before { content: "✓ "; color: var(--gold-bright); font-weight: 900; }
+
+    .offer-modal-prices .offer-price { font-size: 1.5rem; }
+    .offer-modal-prices .offer-old { font-size: 1rem; }
+    .offer-note { margin: 10px 0 0; font-size: .78rem; color: var(--text-muted); line-height: 1.6; }
+
+    .offer-modal-footer { justify-content: stretch; }
+    .offer-modal-footer .pm-add-btn { flex: 1; justify-content: center; }
+    .offer-add-btn { background: var(--card-bg-2); color: var(--gold-bright); border: 1px solid var(--border-gold); box-shadow: none; }
+    .offer-add-btn:hover { box-shadow: var(--gold-glow); }
+
+    @media (min-width: 640px) {
+      .offer-card { flex-direction: row; }
+      .offer-media { width: 46%; min-width: 46%; aspect-ratio: auto; min-height: 235px; }
+      .offer-body { flex: 1; padding: 20px 22px; }
+    }
 
     /* ================= التجاوب ================= */
     @media (max-width: 900px) {
@@ -1332,11 +1530,19 @@
       .contact-icon { width: 42px; height: 42px; font-size: 19px; }
       .footer-icon { width: 46px; height: 46px; }
       .footer-copyright { font-size: .85rem; }
+      .offer-body { padding: 14px; }
+      .offer-body h4 { font-size: 1rem; }
+      .offer-price { font-size: 1.1rem; }
+      .offer-modal .pm-image { height: 175px; }
+      .offer-modal-footer { gap: 8px; }
+      .offer-modal-footer .pm-add-btn { padding: 12px 10px; font-size: .85rem; }
+      .offers-block-head h3 { font-size: 1.15rem; }
     }
 
     @media (max-width: 350px) {
       .menu-grid { grid-template-columns: 1fr; }
       .food-image { height: 160px; }
+      .offer-modal-footer { flex-direction: column; align-items: stretch; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1362,7 +1568,7 @@
           <span class="icon-sun">☀️</span>
         </button>
 
-        <button class="gift-btn" id="giftBtn" style="display:none" aria-label="هدية خاصة" title="🎁 هدية خاصة ليك!">
+        <button class="gift-btn" id="giftBtn" aria-label="كود الخصم" title="🎁 كود الخصم">
           🎁
         </button>
 
@@ -1407,9 +1613,11 @@
     <div class="categories-bar" id="menuStart">
       <nav class="categories" aria-label="أقسام الطعام">
         <button class="category active" data-category="crepe">🌯 كريب</button>
-        <button class="category" data-category="burger">🍔 برجر</button>
         <button class="category" data-category="pizza">🍕 بيتزا</button>
+        <button class="category" data-category="burger">🍔 برجر</button>
         <button class="category" data-category="extras">🍟 الإضافات</button>
+        <button class="category" data-category="inventions">👑 اختراعات السلطان</button>
+        <button class="category" data-category="offers">🔥 العروض</button>
       </nav>
     </div>
 
@@ -1420,6 +1628,9 @@
     </section>
 
     <section class="menu-grid" id="menuGrid"></section>
+
+    <!-- قسم العروض: السلايدر اليومي + عروض الخميس والجمعة (تُبنى من JavaScript) -->
+    <section class="offers-wrap" id="offersWrap" aria-live="polite"></section>
   </main>
 
   <div class="overlay" id="overlay"></div>
@@ -1433,6 +1644,7 @@
     <div class="cart-items" id="cartItems"></div>
 
     <div class="cart-footer">
+      <div class="cart-summary" id="cartSummary"></div>
       <div class="total">
         <span>الإجمالي</span>
         <span id="cartTotal">0 جنيه</span>
@@ -1454,14 +1666,21 @@
 
     <div class="gift-modal-icon">🎁</div>
     <h2>🎉 هدية خاصة ليك! 🎉</h2>
-    <p class="gift-modal-subtitle">استمتع بخصم مميز على طلبك اليوم</p>
+    <p class="gift-modal-subtitle">فعّل كود الخصم واستمتع بخصم 10% على منتجاتك العادية</p>
 
-    <p class="gift-code-label">🎟️ كود الخصم</p>
+    <p class="gift-code-label">🎟️ كود خصم الاثنين</p>
     <div class="gift-code-box">5555</div>
 
     <p class="gift-instruction">
-      ما تنساش تضغط على <span class="apply-highlight">(تطبيق)</span> عشان الكود يشتغل ✨
+      الكود متاح <strong>يوم الاثنين فقط</strong> للطلبات من <strong>100 جنيه</strong> — الخصم على المنتجات العادية فقط ولا يشمل العروض.<br>
+      اكتب الكود تحت واضغط <span class="apply-highlight">(تفعيل)</span> عشان يتحسب على طلبك ✨
     </p>
+
+    <div class="discount-row gift-code-row">
+      <input id="giftCodeInput" type="text" placeholder="اكتب كود الخصم هنا" autocomplete="off">
+      <button type="button" id="giftApplyBtn">تفعيل</button>
+    </div>
+    <div class="gift-msg" id="giftMsg" role="status"></div>
 
     <p class="have-fun">✨ Have Fun! ✨</p>
 
@@ -1544,6 +1763,64 @@
     </div>
   </div>
 
+  <!-- نافذة تفاصيل العرض -->
+  <div class="modal product-modal offer-modal" id="offerModal">
+    <div class="pm-image">
+      <button class="pm-close-btn" id="omCloseBtn" aria-label="إغلاق">×</button>
+      <span class="media-fallback" id="omFallback">🍽️</span>
+      <img id="omImage" src="" alt="" onerror="this.style.display='none'">
+      <span class="offer-badge" id="omBadge"></span>
+      <div class="pm-image-title">
+        <h3 id="omName"></h3>
+        <p id="omDesc"></p>
+      </div>
+    </div>
+
+    <div class="pm-scroll">
+      <div class="pm-section">
+        <div class="pm-label">
+          <span class="label-icon">📦</span>
+          <span>محتويات العرض</span>
+        </div>
+        <ul class="offer-contents" id="omContents"></ul>
+      </div>
+
+      <div class="pm-section" id="omOptionsSection" style="display:none">
+        <div class="pm-label">
+          <span class="label-icon">🎯</span>
+          <span id="omOptionsLabel"></span>
+        </div>
+        <select class="pm-mix-select" id="omOptionsSelect"></select>
+        <div class="pm-mix-hint">💡 اختيارك بيتسجل مع الطلب</div>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-label">
+          <span class="label-icon">💰</span>
+          <span>سعر العرض</span>
+        </div>
+        <div class="offer-prices offer-modal-prices">
+          <span class="offer-price" id="omPrice"></span>
+          <span class="offer-old" id="omOldPrice"></span>
+          <span class="offer-save" id="omSave"></span>
+        </div>
+        <p class="offer-note">👑 عروض السلطان.. قيمة أكبر وطعم أحلى!
+متفوتش الفرصة، اختار عرضك واستمتع بأحلى طعم من مطعم السلطان ❤️</p>
+      </div>
+    </div>
+
+    <div class="pm-footer offer-modal-footer">
+      <button class="pm-add-btn offer-add-btn" id="omAddBtn">
+        <span>🛒</span>
+        <span>أضف للسلة</span>
+      </button>
+      <button class="pm-add-btn" id="omOrderBtn">
+        <span>⚡</span>
+        <span>اطلب الآن</span>
+      </button>
+    </div>
+  </div>
+
   <div class="modal" id="checkoutModal">
     <button class="close-btn" id="closeCheckout" style="position:absolute; top:14px; left:14px">×</button>
 
@@ -1566,13 +1843,14 @@
 
       <div class="discount-section" id="discountSection">
         <h4>🎁 كود خصم الاثنين</h4>
-        <div class="discount-info">خصم 10% على الطلبات فوق 100 جنيه — يوم الاثنين فقط!</div>
+        <div class="discount-info">خصم 10% يوم الاثنين فقط على المنتجات العادية (بدون العروض) — للطلبات من 100 جنيه!</div>
         <div class="discount-row">
-          <input id="discountCode" type="text" placeholder="ادخل كود الخصم">
-          <button type="button" id="applyDiscount">تطبيق</button>
+          <input id="discountCode" type="text" placeholder="ادخل كود الخصم" autocomplete="off">
+          <button type="button" id="applyDiscount">تفعيل</button>
         </div>
+        <div class="discount-msg" id="discountMsg" role="status"></div>
         <div class="discount-applied" id="discountApplied">
-          ✅ تم تطبيق الخصم!<br>
+          ✅ تم تفعيل الخصم!<br>
           <span class="amount" id="discountAmount"></span>
         </div>
       </div>
@@ -1704,6 +1982,7 @@
   </footer>
 
   <script>
+    /* ================= الإعدادات الأساسية (بدون تغيير) ================= */
     const themeToggle = document.getElementById("themeToggle");
     const body = document.body;
     const savedTheme = localStorage.getItem("theme");
@@ -1723,6 +2002,9 @@
     let discountApplied = false;
     let pendingOrderData = null;
 
+    /* ================= الصور =================
+       نفس نظام المشروع الحالي: ملفات بجوار index.html مباشرة.
+       ===== صور اختراعات السلطان (استبدل XXX باسم ملف الصورة الحقيقي) ===== */
     const PRODUCT_IMAGES = {
       crepeStrips: "HH.jpeg",
       crepePane: "pane.jpeg",
@@ -1750,9 +2032,29 @@
       fanta: "fanta.png",
       sevenUp: "sven up.png",
       pepsiLarge: "1.5.png",
-      pepsiXLarge: "2.5.png"
+      pepsiXLarge: "2.5.png",
+
+      /* --- اختراعات السلطان --- */
+      elLattsha: "el_lattsha.jpeg",                 
+      fateeraElsaada: "fateeret_elsaada.jpeg",      
+
+      /* --- العروض اليومية --- */
+      offerDailyBaneh5: "daily_baneh_5.jpeg",              // صورة عرض: 5 بانيه
+      offerDailyChickenBurger5: "daily_chicken_burger_5.jpeg", // صورة عرض: 5 برجر فراخ
+      offerDailyLattsha2: "el_lattsha.jpeg",          // صورة عرض: 2 لطشة
+      offerDailyFateera: "fateeret_elsaada.jpeg",    // صورة عرض: فطيرة السعادة
+
+      /* --- عروض الخميس والجمعة --- */
+      offerPizzaMediumKiri2: "weekend_pizza_medium_kiri.jpeg", // صورة عرض: 2 بيتزا وسط بأطراف كيري
+      offerPizzaLarge2: "weekend_pizza_large.jpeg",        // صورة عرض: 2 بيتزا كبير
+      offerPizzaExtra2: "weekend_pizza_extra.jpeg",        // صورة عرض: 2 بيتزا إكسترا
+      offerBurger6: "daily_chicken_burger_5.jpeg",               // صورة عرض: 6 برجر فراخ أو لحم
+      offerCrepeStrips5: "weekend_crepe_strips_5.jpeg",    // صورة عرض: 5 كريب ستريبس
+      offerCrepeShishStrips5: "weekend_crepe_shish_strips_5.jpeg", // صورة عرض: 5 كريب شيش على ستريبس
+      offerCrepeMeatMix2: "weekend_crepe_meat_mix_2.jpeg"  // صورة عرض: 2 كريب ميكس لحوم
     };
 
+    /* ================= قائمة المنتجات (الأصلية كما هي + قسم اختراعات السلطان) ================= */
     const menu = {
       crepe: {
         title: "كريب السلطان",
@@ -1943,13 +2245,174 @@
             image: PRODUCT_IMAGES.extrasKetchup
           }
         ]
+      },
+
+      /* ===== قسم اختراعات السلطان: منتجات عادية دائمة (ليست عروضًا) =====
+         عدّل السعر أو الوصف من هنا مباشرة مستقبلًا */
+      inventions: {
+        title: "اختراعات السلطان",
+        description: "ابتكارات خاصة من مطبخ السلطان — متاحة طوال الأسبوع بأسعارها العادية",
+        items: [
+          {
+            id: "inv_lattsha",
+            name: "اللطشة",
+            description: "اختراع خاص من مطبخ السلطان.",
+            price: 150,
+            image: PRODUCT_IMAGES.elLattsha,
+            fallbackEmoji: "🌯"
+          },
+          {
+            id: "inv_fateera_elsaada",
+            name: "فطيرة السعادة",
+            description: "اختراع خاص من مطبخ السلطان.",
+            price: 100,
+            image: PRODUCT_IMAGES.fateeraElsaada,
+            fallbackEmoji: "🥧"
+          }
+        ]
       }
     };
+
+    /* ================= العروض =================
+       فصل كامل في البيانات والمنطق بين العروض اليومية وعروض الخميس والجمعة.
+       كل عرض له ID مستقل وسعر مستقل وصورة مستقلة.
+       ملاحظة: المحتويات مكتوبة من بيانات اسم العرض فقط بدون اختراع مكونات. */
+
+    /* ===== A) العروض اليومية — تظهر طوال أيام الأسبوع ===== */
+    const dailyOffers = [
+      {
+        id: "offer_daily_baneh_5",
+        name: "5 بانيه",
+        description: "عرض يومي من مطعم السلطان — 5 بانيه بسعر مخفض.",
+        contents: ["5 × بانيه"],
+        price: 150,
+        oldPrice: 200,
+        image: PRODUCT_IMAGES.offerDailyBaneh5,
+        emoji: "🌯"
+      },
+      {
+        id: "offer_daily_chicken_burger_5",
+        name: "5 برجر فراخ",
+        description: "عرض يومي من مطعم السلطان — 5 برجر فراخ بسعر مخفض.",
+        contents: ["5 × برجر فراخ"],
+        price: 350,
+        oldPrice: 400,
+        image: PRODUCT_IMAGES.offerDailyChickenBurger5,
+        emoji: "🍔"
+      },
+      {
+        id: "offer_daily_lattsha_2",
+        name: "2 لطشة",
+        description: "عرض يومي من مطعم السلطان — 2 لطشة بسعر مخفض.",
+        contents: ["2 × اللطشة"],
+        price: 250,
+        oldPrice: 300,
+        image: PRODUCT_IMAGES.offerDailyLattsha2,
+        emoji: "🌯"
+      },
+      {
+        id: "offer_daily_fateera_elsaada",
+        name: "فطيرة السعادة",
+        description: "عرض يومي من مطعم السلطان — فطيرة السعادة بسعر مخفض.",
+        contents: ["1 × فطيرة السعادة"],
+        price: 100,
+        oldPrice: 120,
+        image: PRODUCT_IMAGES.offerDailyFateera,
+        emoji: "🥧"
+      }
+    ];
+
+    /* ===== B) عروض الخميس والجمعة — تظهر يومي الخميس والجمعة فقط (بتوقيت القاهرة) ===== */
+    const weekendOffers = [
+      {
+        id: "offer_weekend_pizza_medium_kiri_2",
+        name: "2 بيتزا وسط بأطراف كيري",
+        description: "عرض الخميس والجمعة — 2 بيتزا وسط بأطراف كيري بسعر مخفض.",
+        contents: ["2 × بيتزا وسط بأطراف كيري"],
+        price: 250,
+        oldPrice: 300,
+        image: PRODUCT_IMAGES.offerPizzaMediumKiri2,
+        emoji: "🍕"
+      },
+      {
+        id: "offer_weekend_pizza_large_2",
+        name: "2 بيتزا كبير",
+        description: "عرض الخميس والجمعة — 2 بيتزا كبير بسعر مخفض.",
+        contents: ["2 × بيتزا كبير"],
+        price: 300,
+        oldPrice: 320,
+        image: PRODUCT_IMAGES.offerPizzaLarge2,
+        emoji: "🍕"
+      },
+      {
+        id: "offer_weekend_pizza_extra_2",
+        name: "2 بيتزا إكسترا",
+        description: "عرض الخميس والجمعة — 2 بيتزا إكسترا بسعر مخفض.",
+        contents: ["2 × بيتزا إكسترا"],
+        price: 360,
+        oldPrice: 400,
+        image: PRODUCT_IMAGES.offerPizzaExtra2,
+        emoji: "🍕"
+      },
+      {
+        id: "offer_weekend_burger_6",
+        name: "6 برجر فراخ أو لحم",
+        description: "عرض الخميس والجمعة — 6 برجر بسعر مخفض، واختار النوع اللي تحبه.",
+        contents: ["6 × برجر (فراخ أو لحم حسب اختيارك)"],
+        price: 400,
+        oldPrice: 480,
+        image: PRODUCT_IMAGES.offerBurger6,
+        emoji: "🍔",
+        options: { label: "اختار نوع البرجر", choices: ["فراخ", "لحم"] }
+      },
+      {
+        id: "offer_weekend_crepe_strips_5",
+        name: "5 كريب ستريبس",
+        description: "عرض الخميس والجمعة — 5 كريب ستريبس بسعر مخفض.",
+        contents: ["5 × كريب ستريبس"],
+        price: 300,
+        oldPrice: 350,
+        image: PRODUCT_IMAGES.offerCrepeStrips5,
+        emoji: "🌯"
+      },
+      {
+        id: "offer_weekend_crepe_shish_strips_5",
+        name: "5 كريب شيش على ستريبس",
+        description: "عرض الخميس والجمعة — 5 كريب شيش على ستريبس بسعر مخفض.",
+        contents: ["5 × كريب شيش على ستريبس"],
+        price: 350,
+        oldPrice: 400,
+        image: PRODUCT_IMAGES.offerCrepeShishStrips5,
+        emoji: "🌯"
+      },
+      {
+        id: "offer_weekend_crepe_meat_mix_2",
+        name: "2 كريب ميكس لحوم",
+        description: "عرض الخميس والجمعة — 2 كريب ميكس لحوم بسعر مخفض.",
+        contents: ["2 × كريب ميكس لحوم"],
+        price: 150,
+        oldPrice: 160,
+        image: PRODUCT_IMAGES.offerCrepeMeatMix2,
+        emoji: "🌯"
+      }
+    ];
+
+    function getAllOffers() { return dailyOffers.concat(weekendOffers); }
+
+    function findOfferById(id) {
+      return getAllOffers().find(o => o.id === id) || null;
+    }
+
+    function getOfferDiscountPercent(offer) {
+      if (!offer.oldPrice || offer.oldPrice <= offer.price) return 0;
+      return Math.round((1 - offer.price / offer.oldPrice) * 100);
+    }
 
     let currentCategory = "crepe";
     let cart = [];
 
     const menuGrid = document.getElementById("menuGrid");
+    const offersWrap = document.getElementById("offersWrap");
     const categoryTitle = document.getElementById("categoryTitle");
     const categoryDescription = document.getElementById("categoryDescription");
     const cartSidebar = document.getElementById("cartSidebar");
@@ -1957,46 +2420,112 @@
     const cartItems = document.getElementById("cartItems");
     const cartCount = document.getElementById("cartCount");
     const cartTotal = document.getElementById("cartTotal");
+    const cartSummary = document.getElementById("cartSummary");
     const checkoutBtn = document.getElementById("checkoutBtn");
     const checkoutModal = document.getElementById("checkoutModal");
     const reviewModal = document.getElementById("reviewModal");
     const successModal = document.getElementById("successModal");
     const productModal = document.getElementById("productModal");
+    const offerModal = document.getElementById("offerModal");
     const giftBtn = document.getElementById("giftBtn");
     const giftModal = document.getElementById("giftModal");
 
+    /* ================= توقيت القاهرة (Africa/Cairo) =================
+       كل حسابات اليوم/الساعة تعتمد على توقيت مصر وليس توقيت جهاز العميل. */
+    function getNow() { return new Date(); }
+
+    const CAIRO_WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+    function lastWeekdayOfMonthUTC(year, monthIndex, weekday) {
+      const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0));
+      const diff = (lastDay.getUTCDay() - weekday + 7) % 7;
+      return lastDay.getUTCDate() - diff;
+    }
+
+    /* احتياطي للمتصفحات القديمة جدًا بدون دعم Intl:
+       من 2026 فصاعدًا: مصر UTC+2 طوال العام (أُلغي التوقيت الصيفي).
+       سنوات 2023–2025 فقط: UTC+3 من 00:00 آخر جمعة في أبريل حتى 24:00 آخر خميس في أكتوبر.
+       المصدر الأساسي دائمًا Intl بتوقيت Africa/Cairo المُحدَّث تلقائيًا من المتصفح. */
+    function getCairoPartsFallback(date) {
+      const utcMs = date.getTime();
+      const y = date.getUTCFullYear();
+      let offsetHours = 2;
+      if (y >= 2023 && y <= 2025) {
+        const lastFriApril = lastWeekdayOfMonthUTC(y, 3, 5);
+        const lastThuOct = lastWeekdayOfMonthUTC(y, 9, 4);
+        const dstStartUTC = Date.UTC(y, 3, lastFriApril, 0, 0) - 2 * 3600000;
+        const dstEndUTC = Date.UTC(y, 9, lastThuOct + 1, 0, 0) - 3 * 3600000;
+        if (utcMs >= dstStartUTC && utcMs < dstEndUTC) offsetHours = 3;
+      }
+      const c = new Date(utcMs + offsetHours * 3600000);
+      return {
+        day: c.getUTCDay(),
+        hour: c.getUTCHours(),
+        minute: c.getUTCMinutes(),
+        year: c.getUTCFullYear(),
+        month: c.getUTCMonth() + 1,
+        date: c.getUTCDate()
+      };
+    }
+
+    function getCairoParts(date) {
+      const d = date || getNow();
+      try {
+        if (typeof Intl !== "undefined" && Intl.DateTimeFormat) {
+          const fmt = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Africa/Cairo",
+            weekday: "short", year: "numeric", month: "numeric", day: "numeric",
+            hour: "numeric", minute: "numeric", hourCycle: "h23"
+          });
+          const p = {};
+          fmt.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+          const day = CAIRO_WEEKDAY_MAP[p.weekday];
+          const hour = parseInt(p.hour, 10);
+          if (Number.isFinite(day) && Number.isFinite(hour)) {
+            return { day: day, hour: hour, minute: parseInt(p.minute, 10) || 0, year: +p.year, month: +p.month, date: +p.day };
+          }
+        }
+      } catch (e) { /* المتصفح لا يدعم المنطقة الزمنية → استخدم الاحتياطي */ }
+      return getCairoPartsFallback(d);
+    }
+
+    /* نفس قواعد المواعيد الأصلية بدون أي تغيير — فقط أصبحت بتوقيت القاهرة */
     function isRestaurantOpen() {
-      const now = new Date();
-      const day = now.getDay();
-      const hours = now.getHours();
-      if (day === 0) return { open: false, reason: "sunday" };
-      if (hours >= 15 || hours < 3) return { open: true, reason: null };
+      const p = getCairoParts();
+      if (p.day === 0) return { open: false, reason: "sunday" };
+      if (p.hour >= 15 || p.hour < 3) return { open: true, reason: null };
       return { open: false, reason: "time" };
     }
 
-    function isMonday() { return new Date().getDay() === 1; }
+    function isMonday() { return getCairoParts().day === 1; }
 
-    function getTodayKey() {
-      const now = new Date();
-      return `giftClicked_${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
+    function isWeekendOffersDay() {
+      const d = getCairoParts().day;
+      return d === 4 || d === 5; /* الخميس أو الجمعة فقط */
     }
 
+    function getCairoDayKey() {
+      const p = getCairoParts();
+      return p.year + "_" + p.month + "_" + p.date;
+    }
+
+    function getTodayKey() { return "giftClicked_" + getCairoDayKey(); }
+
+    let lastCairoDayKey = getCairoDayKey();
+
+    /* أيقونة الهدية ظاهرة دائمًا — الحركة الترويجية يوم الاثنين فقط كما كان */
     function updateGiftVisibility() {
-      if (isMonday()) {
-        giftBtn.style.display = "grid";
-        const clickedKey = getTodayKey();
-        if (localStorage.getItem(clickedKey) === "yes") {
-          giftBtn.classList.remove("animate");
-        } else {
-          giftBtn.classList.add("animate");
-        }
+      if (isMonday() && localStorage.getItem(getTodayKey()) !== "yes") {
+        giftBtn.classList.add("animate");
       } else {
-        giftBtn.style.display = "none";
         giftBtn.classList.remove("animate");
       }
     }
 
     giftBtn.addEventListener("click", () => {
+      const msg = document.getElementById("giftMsg");
+      msg.className = "gift-msg";
+      msg.textContent = "";
       giftModal.classList.add("show");
       overlay.classList.add("show");
       giftBtn.classList.remove("animate");
@@ -2022,6 +2551,10 @@
         discountApplied = false;
         document.getElementById("discountApplied").classList.remove("show");
         document.getElementById("discountCode").value = "";
+        document.getElementById("giftCodeInput").value = "";
+        const dm = document.getElementById("discountMsg");
+        dm.className = "discount-msg";
+        dm.textContent = "";
       }
     }
 
@@ -2040,16 +2573,30 @@
       return /^01[0-9]{9}$/.test(cleaned);
     }
 
-    updateClosedNotice();
-    updateDiscountSection();
-    updateGiftVisibility();
-    setInterval(() => {
-      updateClosedNotice();
-      updateDiscountSection();
-      updateGiftVisibility();
-    }, 60000);
+    /* ================= عرض القائمة والأقسام ================= */
+    let activeOfferSliders = [];
+
+    function destroyOfferSliders() {
+      activeOfferSliders.forEach(s => { try { s.destroy(); } catch (e) {} });
+      activeOfferSliders = [];
+    }
 
     function renderMenu() {
+      destroyOfferSliders();
+
+      if (currentCategory === "offers") {
+        categoryTitle.textContent = "عروض السلطان";
+        categoryDescription.textContent = "عروض يومية طوال الأسبوع + عروض خاصة يومي الخميس والجمعة";
+        menuGrid.style.display = "none";
+        offersWrap.classList.add("show");
+        renderOffers();
+        return;
+      }
+
+      menuGrid.style.display = "";
+      offersWrap.classList.remove("show");
+      offersWrap.innerHTML = "";
+
       const category = menu[currentCategory];
       categoryTitle.textContent = category.title;
       categoryDescription.textContent = category.description;
@@ -2076,13 +2623,14 @@
           priceLabel = `${item.price} جنيه`;
         }
 
-        const btnText = isCustomizable ? "🎨 خصّص واطلب" : "+ أضف";
+        const btnText = isCustomizable ? "اطلب الآن" : "+ أضف";
 
         return `
           <article class="food-card" data-product-id="${item.id}" style="animation-delay:${Math.min(idx * 50, 300)}ms">
             <div class="food-image">
-              <img src="${item.image}" alt="${item.name}" loading="lazy">
-              ${isCustomizable ? '<span class="customize-badge">✨ للتخصيص</span>' : ''}
+              ${item.fallbackEmoji ? `<span class="img-fallback">${item.fallbackEmoji}</span>` : ""}
+              <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">
+              ${isCustomizable ? '<span class="customize-badge"></span>' : ''}
             </div>
             <div class="food-content">
               <h3>${item.name}</h3>
@@ -2104,6 +2652,281 @@
       }
     }
 
+    /* ================= قسم العروض: البناء والـ Slider ================= */
+    function buildOfferSlideHTML(offer, isClone) {
+      const percent = getOfferDiscountPercent(offer);
+      return `
+        <div class="offer-slide"${isClone ? ' aria-hidden="true"' : ""}>
+          <article class="offer-card" data-offer-id="${offer.id}">
+            <div class="offer-media">
+              <span class="media-fallback">${offer.emoji || "🍽️"}</span>
+              <img src="${offer.image}" alt="${offer.name}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+              ${percent > 0 ? `<span class="offer-badge">خصم ${percent}%</span>` : ""}
+            </div>
+            <div class="offer-body">
+              <h4>${offer.name}</h4>
+              <p class="offer-desc">${offer.description}</p>
+              <div class="offer-prices">
+                <span class="offer-price">${offer.price} جنيه</span>
+                ${offer.oldPrice ? `<span class="offer-old">${offer.oldPrice} جنيه</span>` : ""}
+              </div>
+              <button class="offer-details-btn" type="button">التفاصيل والطلب</button>
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    function buildOffersBlockHTML(scope, title, subtitle, offers) {
+      const n = offers.length;
+      let slides = offers.map(o => buildOfferSlideHTML(o, false)).join("");
+      if (n > 1) slides += buildOfferSlideHTML(offers[0], true); /* نسخة من الأول للدوران اللانهائي */
+      const dots = n > 1
+        ? `<div class="offer-dots">${offers.map((o, i) => `<button class="offer-dot${i === 0 ? " active" : ""}" type="button" data-index="${i}" aria-label="العرض ${i + 1}"></button>`).join("")}</div>`
+        : "";
+      return `
+        <div class="offers-block">
+          <div class="offers-block-head">
+            <h3>${title}</h3>
+            <p>${subtitle}</p>
+          </div>
+          <div class="offers-slider" data-scope="${scope}">
+            <div class="offers-viewport">
+              <div class="offers-track">${slides}</div>
+            </div>
+            ${dots}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOffers() {
+      let html = buildOffersBlockHTML("daily", "🌟 العروض اليومية", "متاحة طوال أيام الأسبوع", dailyOffers);
+
+      /* عروض الخميس والجمعة: تُبنى فقط في يومي الخميس والجمعة بتوقيت القاهرة */
+      if (isWeekendOffersDay()) {
+        const dayName = getCairoParts().day === 4 ? "الخميس" : "الجمعة";
+        html += buildOffersBlockHTML("weekend", "🔥 عروض الخميس والجمعة", "متاحة اليوم فقط — يوم " + dayName, weekendOffers);
+      } else {
+        html += `<div class="weekend-note">⏳ عروض الخميس والجمعة تظهر تلقائيًا يومي الخميس والجمعة فقط (بتوقيت القاهرة).</div>`;
+      }
+
+      offersWrap.innerHTML = html;
+      initOfferSliders();
+    }
+
+    function initOfferSliders() {
+      offersWrap.querySelectorAll(".offers-slider").forEach(root => {
+        const scope = root.dataset.scope;
+        const offers = scope === "weekend" ? weekendOffers : dailyOffers;
+        activeOfferSliders.push(createOfferSlider(root, offers));
+      });
+    }
+
+    function createOfferSlider(root, offers) {
+      const track = root.querySelector(".offers-track");
+      const dots = Array.from(root.querySelectorAll(".offer-dot"));
+      const n = offers.length;
+      let index = 0, timer = null, paused = false, snapTimeout = null;
+      const reduceMotion = (typeof window !== "undefined" && window.matchMedia)
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+
+      function apply(instant) {
+        if (!track) return;
+        if (instant) track.style.transition = "none";
+        /* في RTL التقدم للأمام = إزاحة موجبة */
+        track.style.transform = "translateX(" + (index * 100) + "%)";
+        if (instant) { void track.offsetWidth; track.style.transition = ""; }
+        dots.forEach((d, i) => d.classList.toggle("active", i === index % n));
+      }
+
+      function snapIfOnClone() {
+        if (index === n) { index = 0; apply(true); }
+      }
+
+      function scheduleSnap() {
+        if (snapTimeout) clearTimeout(snapTimeout);
+        if (track) track.addEventListener("transitionend", snapIfOnClone, { once: true });
+        snapTimeout = setTimeout(snapIfOnClone, 750);
+      }
+
+      function goTo(i, instant) {
+        index = ((i % n) + n) % n;
+        apply(instant);
+      }
+
+      function next() {
+        if (n <= 1) return;
+        index++;
+        apply(false);
+        if (index === n) scheduleSnap(); /* وصلنا لنسخة الأول → ارجع للأصل بدون حركة */
+      }
+
+      function prev() {
+        if (n <= 1) return;
+        if (index === 0) {
+          index = n; apply(true);
+          requestAnimationFrame(() => { index = n - 1; apply(false); });
+        } else {
+          index--; apply(false);
+        }
+      }
+
+      function tick() {
+        /* لا حركة أثناء فتح نافذة أو إخفاء التبويب أو لمس السلايدر */
+        if (paused || document.hidden || overlay.classList.contains("show")) return;
+        next();
+      }
+
+      function start() {
+        if (timer || n <= 1 || reduceMotion) return;
+        timer = setInterval(tick, 3000);
+      }
+
+      function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+
+      dots.forEach((d, i) => d.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goTo(i, false);
+        stop(); start();
+      }));
+
+      root.addEventListener("mouseenter", () => { paused = true; });
+      root.addEventListener("mouseleave", () => { paused = false; });
+
+      let touchX = null;
+      root.addEventListener("touchstart", (e) => {
+        paused = true;
+        touchX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      root.addEventListener("touchend", (e) => {
+        paused = false;
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 45) {
+          if (dx > 0) next(); else prev();
+          stop(); start();
+        }
+      }, { passive: true });
+
+      apply(true);
+      start();
+
+      return {
+        stop: stop,
+        destroy: function () {
+          stop();
+          if (snapTimeout) clearTimeout(snapTimeout);
+        }
+      };
+    }
+
+    /* الضغط على أي عرض يفتح نافذة التفاصيل (الإضافة تتم من أزرار النافذة فقط — لا تكرار بسبب الحركة) */
+    offersWrap.addEventListener("click", (e) => {
+      const card = e.target.closest(".offer-card");
+      if (!card) return;
+      openOfferModal(card.dataset.offerId);
+    });
+
+    /* ================= نافذة تفاصيل العرض ================= */
+    let currentOffer = null;
+
+    function openOfferModal(offerId) {
+      const offer = findOfferById(offerId);
+      if (!offer) return;
+      currentOffer = offer;
+
+      const img = document.getElementById("omImage");
+      img.style.display = "";
+      img.src = offer.image;
+      img.alt = offer.name;
+      document.getElementById("omFallback").textContent = offer.emoji || "🍽️";
+      document.getElementById("omName").textContent = offer.name;
+      document.getElementById("omDesc").textContent = offer.description;
+      document.getElementById("omBadge").textContent = getOfferDiscountPercent(offer) > 0 ? "خصم " + getOfferDiscountPercent(offer) + "%" : "عرض خاص";
+      document.getElementById("omContents").innerHTML = offer.contents.map(c => `<li>${c}</li>`).join("");
+      document.getElementById("omPrice").textContent = offer.price + " جنيه";
+      document.getElementById("omOldPrice").textContent = offer.oldPrice ? offer.oldPrice + " جنيه" : "";
+      document.getElementById("omSave").textContent = offer.oldPrice ? "وفّرت " + (offer.oldPrice - offer.price) + " جنيه" : "";
+
+      const optSection = document.getElementById("omOptionsSection");
+      const optSelect = document.getElementById("omOptionsSelect");
+      if (offer.options) {
+        optSection.style.display = "";
+        document.getElementById("omOptionsLabel").textContent = offer.options.label;
+        optSelect.innerHTML = offer.options.choices.map(c => `<option value="${c}">${c}</option>`).join("");
+        optSelect.value = offer.options.choices[0];
+      } else {
+        optSection.style.display = "none";
+        optSelect.innerHTML = "";
+        optSelect.value = "";
+      }
+
+      offerModal.classList.add("show");
+      overlay.classList.add("show");
+    }
+
+    function closeOfferModal() {
+      offerModal.classList.remove("show");
+      overlay.classList.remove("show");
+      currentOffer = null;
+    }
+
+    document.getElementById("omCloseBtn").addEventListener("click", closeOfferModal);
+
+    /* إضافة العرض كعنصر مستقل واحد — السعر من بيانات JavaScript الموثوقة */
+    function addCurrentOfferToCart(opts) {
+      if (!currentOffer) return false;
+      const offer = currentOffer;
+      const options = opts || {};
+      const variant = offer.options
+        ? (document.getElementById("omOptionsSelect").value || offer.options.choices[0])
+        : "";
+      const cartKey = variant ? offer.id + "|" + variant : offer.id;
+      const displayTitle = variant ? offer.name + " - " + variant : offer.name;
+
+      const existing = cart.find(c => c.cartKey === cartKey);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          cartKey: cartKey,
+          id: offer.id,
+          offerId: offer.id,
+          isOffer: true,
+          name: offer.name,
+          displayTitle: displayTitle,
+          variant: variant,
+          contents: offer.contents.join("، "),
+          price: offer.price,
+          quantity: 1,
+          image: offer.image,
+          fallbackEmoji: offer.emoji || ""
+        });
+      }
+
+      renderCart();
+      bumpCartCount();
+      closeOfferModal();
+      if (options.openCart !== false) openCart();
+      return true;
+    }
+
+    document.getElementById("omAddBtn").addEventListener("click", () => {
+      addCurrentOfferToCart();
+    });
+
+    /* اطلب الآن: أضف للسلة ثم انتقل لنفس مسار إتمام الطلب الحالي */
+    document.getElementById("omOrderBtn").addEventListener("click", () => {
+      if (addCurrentOfferToCart({ openCart: false })) {
+        if (!proceedToCheckout()) openCart();
+      }
+    });
+
+    /* ================= نافذة تخصيص المنتج (الأصلية بدون تغيير في المنطق) ================= */
     let currentProduct = null;
     let selectedSizeIndex = 0;
     let modalQuantity = 1;
@@ -2426,13 +3249,66 @@
       }
     });
 
+    /* ================= حساب الإجماليات =================
+       فصل كامل: المنتجات العادية ≠ العروض.
+       سعر العرض يُقرأ من بيانات العرض الموثوقة في JavaScript. */
+    function getTrustedUnitPrice(item) {
+      if (item.isOffer) {
+        const offer = findOfferById(item.offerId || item.id);
+        if (offer) return offer.price;
+      }
+      return item.price;
+    }
+
+    function getRegularSubtotal() {
+      return cart.reduce((sum, item) => item.isOffer ? sum : sum + getTrustedUnitPrice(item) * item.quantity, 0);
+    }
+
+    function getOffersSubtotal() {
+      return cart.reduce((sum, item) => item.isOffer ? sum + getTrustedUnitPrice(item) * item.quantity : sum, 0);
+    }
+
+    function getCartTotal() {
+      return getRegularSubtotal() + getOffersSubtotal();
+    }
+
+    /* خصم الاثنين 10%: على المنتجات العادية المؤهلة فقط — لا يُطبق على العروض إطلاقًا */
+    function getDiscountAmount() {
+      if (!discountApplied || !isMonday()) return 0;
+      if (getCartTotal() < MIN_ORDER_FOR_DISCOUNT) return 0;
+      return Math.round(getRegularSubtotal() * DISCOUNT_PERCENTAGE / 100);
+    }
+
+    function getFinalTotal() {
+      return getCartTotal() - getDiscountAmount();
+    }
+
+    /* ================= السلة ================= */
     function renderCart() {
       const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const regular = getRegularSubtotal();
+      const offers = getOffersSubtotal();
+      const discount = getDiscountAmount();
 
       cartCount.textContent = count;
-      cartTotal.textContent = `${total} جنيه`;
+      cartTotal.textContent = `${getFinalTotal()} جنيه`;
       checkoutBtn.disabled = cart.length === 0;
+
+      /* ملخص واضح: منتجات عادية / عروض / الخصم على المؤهل فقط */
+      let summary = "";
+      if (cart.length) {
+        if (offers > 0) {
+          summary += `<div class="line"><span>المنتجات العادية</span><span>${regular} جنيه</span></div>`;
+          summary += `<div class="line"><span>🔥 العروض</span><span>${offers} جنيه</span></div>`;
+        }
+        if (discount > 0) {
+          summary += `<div class="line discount"><span>خصم الاثنين (${DISCOUNT_PERCENTAGE}%)</span><span>-${discount} جنيه</span></div>`;
+        } else if (discountApplied && offers > 0) {
+          summary += `<div class="line muted"><span>خصم الاثنين</span><span>لا يُطبق على العروض</span></div>`;
+        }
+      }
+      cartSummary.innerHTML = summary;
+      syncDiscountUI();
 
       if (!cart.length) {
         cartItems.innerHTML = `
@@ -2448,11 +3324,12 @@
       cartItems.innerHTML = cart.map(item => `
         <div class="cart-item">
           <div class="cart-item-icon">
-            <img src="${item.image}" alt="${item.name}">
+            <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'">
           </div>
           <div class="cart-item-info">
-            <h4>${item.displayTitle}</h4>
-            <small>${item.price * item.quantity} جنيه</small>
+            <h4>${item.displayTitle}${item.isOffer ? ' <span class="offer-tag">عرض</span>' : ""}</h4>
+            ${item.isOffer && item.contents ? `<span class="cart-item-contents">${item.contents}</span>` : ""}
+            <small>${getTrustedUnitPrice(item) * item.quantity} جنيه</small>
           </div>
           <div class="cart-item-controls">
             <div class="quantity">
@@ -2508,17 +3385,21 @@
       reviewModal.classList.remove("show");
       successModal.classList.remove("show");
       productModal.classList.remove("show");
+      offerModal.classList.remove("show");
       giftModal.classList.remove("show");
       overlay.classList.remove("show");
     }
 
-    document.querySelectorAll(".category").forEach(button => {
-      button.addEventListener("click", () => {
-        currentCategory = button.dataset.category;
-        document.querySelectorAll(".category").forEach(btn => btn.classList.remove("active"));
-        button.classList.add("active");
-        renderMenu();
+    function selectCategory(key) {
+      currentCategory = key;
+      document.querySelectorAll(".category").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.category === key);
       });
+      renderMenu();
+    }
+
+    document.querySelectorAll(".category").forEach(button => {
+      button.addEventListener("click", () => selectCategory(button.dataset.category));
     });
 
     document.getElementById("startOrderBtn").addEventListener("click", () => {
@@ -2530,38 +3411,38 @@
     document.getElementById("closeCheckout").addEventListener("click", closeEverything);
     document.getElementById("closeReview").addEventListener("click", closeEverything);
     overlay.addEventListener("click", closeEverything);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEverything(); });
 
-    checkoutBtn.addEventListener("click", () => {
-      if (!cart.length) return;
+    /* ================= إتمام الطلب (نفس المسار الحالي) =================
+       تصفح العروض متاح والمحل مغلق، لكن إتمام الطلب يخضع لنفس منطق حالة المحل */
+    function proceedToCheckout() {
+      if (!cart.length) { alert("سلة الطلبات فارغة."); return false; }
+      const status = isRestaurantOpen();
+      if (!status.open) {
+        alert("⏰ المطعم مغلق الآن.\nمواعيد العمل: يومياً من 3:00 مساءً حتى 3:00 صباحاً (ما عدا الأحد).\nتقدر تجهّز سلتك الآن وتتم الطلب أول ما نفتح.");
+        return false;
+      }
       cartSidebar.classList.remove("open");
+      productModal.classList.remove("show");
+      offerModal.classList.remove("show");
       checkoutModal.classList.add("show");
       overlay.classList.add("show");
-    });
+      updateDiscountSection();
+      if (paymentSelect.value === "vodafone") updateVodafoneSection();
+      return true;
+    }
+
+    checkoutBtn.addEventListener("click", proceedToCheckout);
 
     const paymentSelect = document.getElementById("payment");
     const vodafoneCashSection = document.getElementById("vodafoneCashSection");
     const whatsappBtn = document.getElementById("whatsappBtn");
     const vodafoneOrderTotal = document.getElementById("vodafoneOrderTotal");
 
-    function getCartTotal() {
-      return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    }
-
-    function getDiscountAmount() {
-      if (!discountApplied) return 0;
-      const total = getCartTotal();
-      if (total < MIN_ORDER_FOR_DISCOUNT) return 0;
-      return Math.round(total * DISCOUNT_PERCENTAGE / 100);
-    }
-
-    function getFinalTotal() {
-      return getCartTotal() - getDiscountAmount();
-    }
-
     function updateVodafoneSection() {
       const finalTotal = getFinalTotal();
       vodafoneOrderTotal.textContent = finalTotal;
-      const discountMsg = getDiscountAmount() > 0 ? ` (بعد خصم ${getDiscountAmount()} جنيه)` : "";
+      const discountMsg = getDiscountAmount() > 0 ? ` (بعد خصم ${getDiscountAmount()} جنيه على المنتجات العادية)` : "";
       const message = `مرحباً، لقد قمت بتحويل مبلغ ${finalTotal} جنيه لطلب من مطعم السلطان.${discountMsg} مرفق صورة التحويل.`;
       whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     }
@@ -2575,29 +3456,68 @@
       }
     });
 
-    document.getElementById("applyDiscount").addEventListener("click", function() {
-      const code = document.getElementById("discountCode").value.trim().toUpperCase();
-      const total = getCartTotal();
-      const appliedBox = document.getElementById("discountApplied");
+    /* ================= كود الخصم =================
+       نفس الكود والشروط الأصلية (5555 — الاثنين فقط — من 100 جنيه)
+       الجديد: الخصم يُحسب على المنتجات العادية فقط، والعروض مستبعدة تمامًا */
+    function syncDiscountUI() {
+      const box = document.getElementById("discountApplied");
       const amountSpan = document.getElementById("discountAmount");
-
-      if (!isMonday()) { alert("⚠️ كود الخصم متاح فقط يوم الاثنين."); return; }
-      if (!code) { alert("⚠️ يرجى إدخال كود الخصم."); return; }
-      if (total < MIN_ORDER_FOR_DISCOUNT) {
-        alert(`⚠️ كود الخصم يعمل فقط على الطلبات بقيمة ${MIN_ORDER_FOR_DISCOUNT} جنيه أو أكثر.\nقيمة طلبك الحالي: ${total} جنيه`);
-        return;
+      const codeInput = document.getElementById("discountCode");
+      if (discountApplied) {
+        const amt = getDiscountAmount();
+        amountSpan.textContent = amt > 0
+          ? `خصم ${DISCOUNT_PERCENTAGE}% = -${amt} جنيه`
+          : "الكود مفعّل — يظهر الخصم عند استيفاء الشروط";
+        box.classList.add("show");
+        if (!codeInput.value) codeInput.value = DISCOUNT_CODE;
+      } else {
+        box.classList.remove("show");
       }
-      if (code !== DISCOUNT_CODE) { alert("❌ كود الخصم غير صحيح."); return; }
+    }
 
+    function attemptApplyCode(raw) {
+      const code = String(raw || "").trim().toUpperCase();
+      if (!code) return { status: "empty", message: "⚠️ اكتب كود الخصم الأول." };
+      if (!isMonday()) return { status: "day", message: "⏰ كود الخصم متاح يوم الاثنين فقط (بتوقيت القاهرة)." };
+      if (code !== DISCOUNT_CODE) return { status: "invalid", message: "❌ كود الخصم غير صحيح أو منتهي." };
+      if (discountApplied) return { status: "already", message: "✅ الكود مفعّل بالفعل على طلبك — لا يمكن تطبيقه مرتين.", amount: getDiscountAmount() };
+      const total = getCartTotal();
+      if (total < MIN_ORDER_FOR_DISCOUNT) {
+        return { status: "min", message: `⚠️ الكود يعمل على الطلبات بقيمة ${MIN_ORDER_FOR_DISCOUNT} جنيه أو أكثر — إجمالي طلبك الحالي ${total} جنيه.` };
+      }
+      if (getRegularSubtotal() <= 0) {
+        return { status: "offers_only", message: "ℹ️ الكود صحيح، لكن العروض لا يشملها الخصم. أضف منتجات عادية للاستفادة من خصم الاثنين." };
+      }
       discountApplied = true;
-      const discountAmt = getDiscountAmount();
-      amountSpan.textContent = `خصم ${DISCOUNT_PERCENTAGE}% = -${discountAmt} جنيه`;
-      appliedBox.classList.add("show");
+      const amount = getDiscountAmount();
+      syncDiscountUI();
+      renderCart();
       if (paymentSelect.value === "vodafone") updateVodafoneSection();
-      alert(`✅ تم تطبيق خصم ${DISCOUNT_PERCENTAGE}% بنجاح!\nوفرت ${discountAmt} جنيه.`);
+      return { status: "success", message: `✅ تم تفعيل الكود بنجاح! خصم ${DISCOUNT_PERCENTAGE}% على المنتجات العادية = ${amount} جنيه.`, amount: amount };
+    }
+
+    /* تفعيل من نافذة الهدية */
+    document.getElementById("giftApplyBtn").addEventListener("click", () => {
+      const input = document.getElementById("giftCodeInput");
+      const msg = document.getElementById("giftMsg");
+      const res = attemptApplyCode(input.value);
+      msg.textContent = res.message;
+      msg.className = "gift-msg show " + (res.status === "success" || res.status === "already" ? "success" : "error");
+      if (res.status === "success") input.value = "";
     });
 
+    /* تفعيل من صفحة بيانات الطلب */
+    document.getElementById("applyDiscount").addEventListener("click", function() {
+      const res = attemptApplyCode(document.getElementById("discountCode").value);
+      const msg = document.getElementById("discountMsg");
+      msg.textContent = res.message;
+      msg.className = "discount-msg show " + (res.status === "success" || res.status === "already" ? "success" : "error");
+    });
+
+    /* ================= مراجعة الطلب ================= */
     function showReviewModal() {
+      const regular = getRegularSubtotal();
+      const offers = getOffersSubtotal();
       const total = getCartTotal();
       const discountAmt = getDiscountAmount();
       const finalTotal = getFinalTotal();
@@ -2605,9 +3525,9 @@
       const reviewItems = document.getElementById("reviewItems");
       reviewItems.innerHTML = cart.map(item => `
         <div class="review-item">
-          <span class="name">${item.displayTitle}</span>
+          <span class="name">${item.displayTitle}${item.isOffer ? ' <span class="offer-tag">عرض</span>' : ""}${item.isOffer && item.contents ? `<span class="contents">${item.contents}</span>` : ""}</span>
           <span class="qty">×${item.quantity}</span>
-          <span class="price">${item.price * item.quantity} جنيه</span>
+          <span class="price">${getTrustedUnitPrice(item) * item.quantity} جنيه</span>
         </div>
       `).join("");
 
@@ -2627,7 +3547,14 @@
       `;
 
       const reviewTotals = document.getElementById("reviewTotals");
-      let totalsHtml = `
+      let totalsHtml = "";
+      if (offers > 0) {
+        totalsHtml += `
+          <div class="line"><span>المنتجات العادية</span><span>${regular} جنيه</span></div>
+          <div class="line"><span>🔥 العروض (بدون خصم إضافي)</span><span>${offers} جنيه</span></div>
+        `;
+      }
+      totalsHtml += `
         <div class="line">
           <span>الإجمالي الفرعي</span>
           <span>${total} جنيه</span>
@@ -2636,8 +3563,15 @@
       if (discountAmt > 0) {
         totalsHtml += `
           <div class="line discount-line">
-            <span>🎁 خصم ${DISCOUNT_PERCENTAGE}% (كود الاثنين)</span>
+            <span>🎁 خصم الاثنين ${DISCOUNT_PERCENTAGE}% (المنتجات العادية فقط)</span>
             <span>-${discountAmt} جنيه</span>
+          </div>
+        `;
+      } else if (discountApplied && offers > 0) {
+        totalsHtml += `
+          <div class="line info-line">
+            <span>ℹ️ العروض لا يشملها خصم الاثنين</span>
+            <span>0 جنيه</span>
           </div>
         `;
       }
@@ -2653,6 +3587,25 @@
       reviewTotals.innerHTML = totalsHtml;
       checkoutModal.classList.remove("show");
       reviewModal.classList.add("show");
+    }
+
+    /* تجهيز عناصر الطلب للإرسال — نفس شكل البيانات الحالي (name/price/quantity)
+       مع تضمين اسم العرض ومحتوياته واختيار العميل داخل الاسم ليظهر في Sheets وTelegram */
+    function serializeCartItems(items) {
+      return items.map(item => {
+        if (item.isOffer) {
+          return {
+            name: `🔥 عرض: ${item.displayTitle} — (${item.contents})`,
+            price: getTrustedUnitPrice(item),
+            quantity: item.quantity
+          };
+        }
+        return {
+          name: item.displayTitle,
+          price: item.price,
+          quantity: item.quantity
+        };
+      });
     }
 
     document.getElementById("orderForm").addEventListener("submit", async event => {
@@ -2688,11 +3641,7 @@
         address: document.getElementById("address").value.trim(),
         notes: document.getElementById("notes").value.trim(),
         payment: paymentMethod === "vodafone" ? "Vodafone Cash" : "الدفع عند الاستلام",
-        items: cart.map(item => ({
-          name: item.displayTitle,
-          price: item.price,
-          quantity: item.quantity
-        })),
+        items: serializeCartItems(cart),
         total: finalTotal,
         discountApplied: discountApplied,
         discountAmount: discountAmt,
@@ -2704,6 +3653,11 @@
 
     document.getElementById("confirmOrderBtn").addEventListener("click", async function() {
       if (!pendingOrderData) return;
+      /* إعادة فحص حالة المحل قبل الإرسال النهائي (نفس منطق المواعيد الحالي) */
+      if (!isRestaurantOpen().open) {
+        alert("⏰ المطعم مغلق الآن.\nمواعيد العمل: يومياً من 3:00 مساءً حتى 3:00 صباحاً (ما عدا الأحد).");
+        return;
+      }
       const btn = this;
       btn.disabled = true;
       btn.textContent = "جارٍ إرسال الطلب...";
@@ -2743,6 +3697,26 @@
     });
 
     document.getElementById("successClose").addEventListener("click", closeEverything);
+
+    /* ================= التحديث التلقائي عند تغيّر اليوم (بتوقيت القاهرة) ================= */
+    function minuteTick() {
+      updateClosedNotice();
+      updateDiscountSection();
+      updateGiftVisibility();
+      const dayKey = getCairoDayKey();
+      if (dayKey !== lastCairoDayKey) {
+        lastCairoDayKey = dayKey;
+        /* إعادة بناء العروض تلقائيًا عند دخول/خروج الخميس والجمعة بدون Refresh */
+        if (currentCategory === "offers") renderMenu();
+      }
+      renderCart();
+      if (paymentSelect.value === "vodafone") updateVodafoneSection();
+    }
+
+    updateClosedNotice();
+    updateDiscountSection();
+    updateGiftVisibility();
+    setInterval(minuteTick, 60000);
 
     renderMenu();
     renderCart();
